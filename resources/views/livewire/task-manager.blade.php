@@ -6,7 +6,7 @@
             wire:navigate
             class="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-50 hover:bg-indigo-50 border border-gray-200 hover:border-indigo-200 text-gray-600 hover:text-indigo-600 rounded-lg text-sm font-medium transition-all duration-200 shadow-sm">
 
-            <span>Back to Projects</span>
+            <span> <- Back to Projects</span>
         </a>
     </div>
 
@@ -19,29 +19,36 @@
 
         {{-- Task summary badge --}}
         <div class="mt-3 flex items-center gap-3">
-            @php
-            $total = $tasks->count();
-            $completed = $tasks->where('is_completed', true)->count();
-            @endphp
+
             <span class="inline-flex items-center bg-indigo-50 text-indigo-700 text-sm font-semibold px-3 py-1 rounded-full">
-                {{ $completed }}/{{ $total }} Tasks Completed
+                {{ $project->tasks()->where('is_completed', true)->count() }}/{{ $project->tasks()->count() }} Tasks Completed
             </span>
-            @if ($total > 0 && $completed === $total)
+
+            @if ($project->tasks()->count() > 0 && $project->tasks()->where('is_completed', true)->count() === $project->tasks()->count())
             <span class="text-green-600 text-sm font-medium"> All done!</span>
             @endif
+
         </div>
     </div>
 
 
     {{-- Success and Error Messages --}}
     @if (session()->has('success'))
-    <div wire:key="project-success-msg" class="bg-green-100 border border-green-400 text-green-700 rounded-lg px-4 py-3 mb-4 text-sm font-medium">
+    <div wire:key="project-success-msg"
+        x-data="{ show: true }"
+        x-show="show"
+        x-init="setTimeout(() => show = false, 3000)"
+        class="bg-green-100 border border-green-400 text-green-700 rounded-lg px-4 py-3 mb-4 text-sm font-medium transition-opacity duration-500">
         ✅ {{ session('success') }}
     </div>
     @endif
 
     @if (session()->has('error'))
-    <div wire:key="project-error-msg" class="bg-red-100 border border-red-400 text-red-700 rounded-lg px-4 py-3 mb-4 text-sm font-medium">
+    <div wire:key="project-error-msg"
+        x-data="{ show: true }"
+        x-show="show"
+        x-init="setTimeout(() => show = false, 3000)"
+        class="bg-red-100 border border-red-400 text-red-700 rounded-lg px-4 py-3 mb-4 text-sm font-medium transition-opacity duration-500">
         ❌ {{ session('error') }}
     </div>
     @endif
@@ -138,7 +145,7 @@
         </ul>
     </div>
     @endif
-    
+
 
     {{-- Custom Delete Confirmation Popup Modal --}}
     @if ($taskToDeleteId)

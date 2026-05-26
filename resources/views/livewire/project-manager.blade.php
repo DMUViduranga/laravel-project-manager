@@ -14,14 +14,22 @@
     </div>
 
     {{-- Message Alerts --}}
-     @if (session()->has('success'))
-    <div wire:key="project-success-msg" class="bg-green-100 border border-green-400 text-green-700 rounded-lg px-4 py-3 mb-4 text-sm font-medium">
+    @if (session()->has('success'))
+    <div wire:key="project-success-msg"
+        x-data="{ show: true }"
+        x-show="show"
+        x-init="setTimeout(() => show = false, 3000)"
+        class="bg-green-100 border border-green-400 text-green-700 rounded-lg px-4 py-3 mb-4 text-sm font-medium transition-opacity duration-500">
         ✅ {{ session('success') }}
     </div>
     @endif
 
     @if (session()->has('error'))
-    <div wire:key="project-error-msg" class="bg-red-100 border border-red-400 text-red-700 rounded-lg px-4 py-3 mb-4 text-sm font-medium">
+    <div wire:key="project-error-msg"
+        x-data="{ show: true }"
+        x-show="show"
+        x-init="setTimeout(() => show = false, 3000)"
+        class="bg-red-100 border border-red-400 text-red-700 rounded-lg px-4 py-3 mb-4 text-sm font-medium transition-opacity duration-500">
         ❌ {{ session('error') }}
     </div>
     @endif
@@ -58,7 +66,7 @@
 
 
     {{-- Projects List --}}
-     @if ($projects->isEmpty())
+    @if ($projects->isEmpty())
     <div class="text-center py-16 bg-white border border-dashed rounded-xl text-gray-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
@@ -74,7 +82,7 @@
         <div wire:key="project-{{ $project->id }}" class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 hover:border-indigo-200 hover:shadow-md transition">
 
 
-         @if ($editingProjectId === $project->id)
+            @if ($editingProjectId === $project->id)
             <form wire:submit.prevent="updateProject" class="space-y-3">
                 <div>
                     <input type="text" wire:model="editName" placeholder="Project name *"
@@ -94,7 +102,7 @@
             @else
             <div class="flex items-start justify-between gap-3">
                 <div class="flex-1 min-w-0">
-                    
+
                     <h3 class="font-semibold text-gray-900 text-lg">
                         <a href="{{ route('projects.task', $project->id) }}" class="hover:text-indigo-600 hover:underline" wire:navigate>
                             {{ $project->name }}
@@ -136,31 +144,31 @@
 
     {{-- Custom Delete Confirmation Popup Modal --}}
     @if ($projectToDelete)
-        <div class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50 animate-fade-in">
-            <div class="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full mx-4 border border-gray-100">
-                <div class="text-center">
-                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
-                        ❌
-                    </div>
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Are you sure?</h3>
-                    <p class="text-sm text-gray-500 mb-6">
-                        Do you really want to delete this project? This action cannot be undone.
-                    </p>
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50 animate-fade-in">
+        <div class="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full mx-4 border border-gray-100">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                    ❌
                 </div>
-                <div class="flex gap-3">
-                   
-                    <button type="button" wire:click="$set('projectToDelete', null)"
-                        class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold py-2 rounded-lg transition">
-                        Cancel
-                    </button>
-                  
-                    <button type="button" wire:click="deleteProject"
-                        class="w-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 rounded-lg transition shadow-sm">
-                        Yes, Delete
-                    </button>
-                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Are you sure?</h3>
+                <p class="text-sm text-gray-500 mb-6">
+                    Do you really want to delete this project? This action cannot be undone.
+                </p>
+            </div>
+            <div class="flex gap-3">
+
+                <button type="button" wire:click="$set('projectToDelete', null)"
+                    class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold py-2 rounded-lg transition">
+                    Cancel
+                </button>
+
+                <button type="button" wire:click="deleteProject"
+                    class="w-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 rounded-lg transition shadow-sm">
+                    Yes, Delete
+                </button>
             </div>
         </div>
+    </div>
     @endif
 
 </div>

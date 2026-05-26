@@ -40,7 +40,7 @@ class Project extends Model
     }
 
 
-    // Calculate Progress Percentage
+    // Calculate Progress Percentage (Accessor)
     public function getProgressPercentageAttribute(){
 
         if($this->tasks_count > 0) {

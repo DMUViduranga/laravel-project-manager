@@ -10,15 +10,16 @@ class Task extends Model
 {
 
     use HasFactory;
-    
-     protected $fillable = ['project_id', 'title', 'is_completed'];
 
-     protected $casts = [
+    protected $fillable = ['project_id', 'title', 'is_completed'];
+
+    protected $casts = [
         'is_completed' => 'boolean',
-     ]; 
+    ]; 
 
-     public function project(): BelongsTo
-     {
-         return $this->belongsTo(Project::class);
-     }
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
 }
