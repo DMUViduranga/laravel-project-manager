@@ -25,6 +25,8 @@ class ProjectManager extends Component
 
     public ?int $selectedProjectId = null;
 
+    public bool $hasIncompleteTasks = false;
+
 
 
      //  Create Project
@@ -88,6 +90,12 @@ class ProjectManager extends Component
     public function confirmDelete(int $projectId): void
     {
         $this->projectToDelete = $projectId;
+
+        $project = Project::withCount([
+            'tasks as incomplete_count' => fn ($q) => $q->where('is_completed', false),
+        ])->findOrFail($projectId);
+
+        $this->hasIncompleteTasks = $project->incomplete_count > 0;
     }
 
 
@@ -95,26 +103,19 @@ class ProjectManager extends Component
     {
     if (!$this->projectToDelete) return;
 
-    $project = Project::withCount([
-        'tasks as incomplete_count' => fn ($q) => $q->where('is_completed', false),
-    ])->findOrFail($this->projectToDelete);
+    $project = Project::findOrFail($this->projectToDelete);
 
-    if ($project->incomplete_count > 0) {
-        session()->flash('error', 'Cannot delete project with uncompleted tasks!');
-        $this->projectToDelete = null; 
-        return;
-    }
-
-    if ($this->selectedProjectId === $this->projectToDelete) {
-        $this->selectedProjectId = null;
-    }
+    $incompleteCount = $project->tasks()->where('is_completed', false)->count();
+        if ($incompleteCount > 0) {
+            session()->flash('error', 'Cannot delete project with uncompleted tasks!');
+            $this->projectToDelete = null; 
+            return;
+        }
 
     $project->tasks()->delete();
     $project->delete();
 
     session()->flash('success', 'Project deleted successfully!');
-    
-   
     $this->projectToDelete = null; 
     }
 
@@ -128,15 +129,7 @@ class ProjectManager extends Component
             'tasks as completed_tasks_count' => fn ($q) => $q->where('is_completed', true),
         ])->latest()->get();
 
-        $selectedProject = $this->selectedProjectId
-            ? Project::find($this->selectedProjectId)
-            : null;
-
-        $tasks = $this->selectedProjectId
-            ? Task::where('project_id', $this->selectedProjectId)->latest()->get()
-            : collect();
-
-         return view('livewire.project-manager', compact('projects', 'selectedProject', 'tasks'));
+        return view('livewire.project-manager', compact('projects'));
          
     }
 }

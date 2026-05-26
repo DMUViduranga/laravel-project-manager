@@ -13,7 +13,7 @@ class TaskManager extends Component
     public ?int $editingTaskId = null;
     public string $editTaskTitle = '';
     public ?int $taskToDeleteId = null;
-
+    public bool $showAddTaskForm = false;
 
     // mount
     public function mount(Project $project): void
@@ -36,6 +36,7 @@ class TaskManager extends Component
         ]);
 
         $this->newTaskTitle   = '';
+        $this->showAddTaskForm  = false;
 
         session()->flash('success', 'Task added successfully!');
     }
